@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="iusjc_room_view_list" model="ir.ui.view">
+        <field name="name">iusjc.room.list</field>
+        <field name="model">iusjc.room</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="floor_id"/>
+                <field name="building_id"/>
+                <field name="qr_code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="iusjc_room_action" model="ir.actions.act_window">
+        <field name="name">Chambres</field>
+        <field name="res_model">iusjc.room</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="iusjc_floor_action" model="ir.actions.act_window">
+        <field name="name">Étages</field>
+        <field name="res_model">iusjc.floor</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="iusjc_building_action" model="ir.actions.act_window">
+        <field name="name">Bâtiments</field>
+        <field name="res_model">iusjc.building</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_iusjc_location" name="Cité universitaire"
+              parent="maintenance.menu_maintenance_configuration" sequence="50"/>
+    <menuitem id="menu_iusjc_building" action="iusjc_building_action" parent="menu_iusjc_location" sequence="1"/>
+    <menuitem id="menu_iusjc_floor" action="iusjc_floor_action" parent="menu_iusjc_location" sequence="2"/>
+    <menuitem id="menu_iusjc_room" action="iusjc_room_action" parent="menu_iusjc_location" sequence="3"/>
+</odoo>

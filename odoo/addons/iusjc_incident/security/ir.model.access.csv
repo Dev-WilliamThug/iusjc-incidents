@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_iusjc_building_user,iusjc.building user,model_iusjc_building,base.group_user,1,0,0,0
+access_iusjc_floor_user,iusjc.floor user,model_iusjc_floor,base.group_user,1,0,0,0
+access_iusjc_room_user,iusjc.room user,model_iusjc_room,base.group_user,1,0,0,0
+access_iusjc_building_manager,iusjc.building manager,model_iusjc_building,maintenance.group_equipment_manager,1,1,1,1
+access_iusjc_floor_manager,iusjc.floor manager,model_iusjc_floor,maintenance.group_equipment_manager,1,1,1,1
+access_iusjc_room_manager,iusjc.room manager,model_iusjc_room,maintenance.group_equipment_manager,1,1,1,1

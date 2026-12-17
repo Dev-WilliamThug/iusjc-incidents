@@ -1,0 +1,14 @@
+# Python / Odoo
+__pycache__/
+*.py[cod]
+.env
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Secrets
+*.keystore
+*.jks
+*service-account*.json

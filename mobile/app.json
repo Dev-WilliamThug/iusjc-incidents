@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "IUSJC Incidents",
+    "slug": "iusjc-incidents",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "cm.iusjc.incidents"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "cm.iusjc.incidents",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La caméra sert à scanner le QR Code d'une chambre ou d'un équipement et à photographier un incident."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "L'accès aux photos permet de joindre une image à un incident.",
+          "cameraPermission": "La caméra permet de photographier un incident."
+        }
+      ],
+      "expo-notifications"
+    ],
+    "scheme": "iusjcincidents",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiUrl": "http://10.0.2.2:8069"
+    }
+  }
+}
