@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../theme/colors';
+import { colors, type } from '../theme';
 
-export function Screen({ title, children }: { title?: string; children?: ReactNode }) {
+export function Screen({ eyebrow, title, children }: { eyebrow?: string; title?: string; children?: ReactNode }) {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.body}>
-        {title ? <Text style={styles.title}>{title}</Text> : null}
+        {eyebrow ? <Text style={type.eyebrow}>{eyebrow}</Text> : null}
+        {title ? <Text style={type.h1}>{title}</Text> : null}
         {children}
       </View>
     </SafeAreaView>
@@ -16,6 +17,5 @@ export function Screen({ title, children }: { title?: string; children?: ReactNo
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  body: { flex: 1, padding: 20, gap: 12 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text },
+  body: { flex: 1, paddingHorizontal: 20, paddingTop: 16, gap: 12 },
 });

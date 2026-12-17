@@ -1,48 +1,146 @@
+import { Feather } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 import { Redirect } from 'expo-router';
-import { StyleSheet, Text, TextInput } from 'react-native';
+import { useRef } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { BrandMark } from '../../components/BrandMark';
 import { Button } from '../../components/Button';
-import { Screen } from '../../components/Screen';
+import { TextField, type TextFieldRef } from '../../components/TextField';
 import { useAuthStore } from '../../stores/auth.store';
-import { colors } from '../../theme/colors';
+import { colors, fonts, radius, type } from '../../theme';
 import { useLoginViewModel } from '../../viewmodels/useLoginViewModel';
 
 export default function LoginScreen() {
   const user = useAuthStore((s) => s.user);
   const vm = useLoginViewModel();
+  const passwordRef = useRef<TextFieldRef>(null);
+
   if (user) return <Redirect href="/" />;
 
   return (
-    <Screen title="IUSJC Incidents">
-      <Text style={styles.subtitle}>Signalez et suivez les incidents de la cité universitaire.</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Matricule ou identifiant"
-        autoCapitalize="none"
-        value={vm.login}
-        onChangeText={vm.setLogin}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Mot de passe"
-        secureTextEntry
-        value={vm.password}
-        onChangeText={vm.setPassword}
-      />
-      {vm.error ? <Text style={styles.error}>{vm.error}</Text> : null}
-      <Button label="Se connecter" onPress={vm.submit} loading={vm.loading} />
-    </Screen>
+    <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <BrandMark />
+
+          <View style={styles.hero}>
+            <View style={styles.heroBadge}>
+              <View style={styles.heroDot} />
+              <Text style={styles.heroBadgeText}>Campus IUSJC</Text>
+            </View>
+            <Text style={styles.heroTitle}>La maintenance du campus, simplement.</Text>
+            <Text style={styles.heroText}>Signalez un problème en quelques secondes et suivez son traitement.</Text>
+            <Feather name="tool" size={120} color="rgba(255,255,255,0.06)" style={styles.heroWatermark} />
+          </View>
+
+          <View style={styles.header}>
+            <Text style={type.eyebrow}>Connexion</Text>
+            <Text style={type.h1}>Bienvenue</Text>
+            <Text style={type.body}>
+              Étudiants : utilisez votre matricule. Techniciens et responsables : votre identifiant Odoo.
+            </Text>
+          </View>
+
+          <View style={styles.card}>
+            <TextField
+              label="Matricule ou identifiant"
+              icon="user"
+              placeholder="ex. SJI2026001"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="username"
+              textContentType="username"
+              returnKeyType="next"
+              value={vm.login}
+              onChangeText={vm.setLogin}
+              onSubmitEditing={() => passwordRef.current?.focus()}
+            />
+            <TextField
+              ref={passwordRef}
+              label="Mot de passe"
+              icon="lock"
+              placeholder="Votre mot de passe"
+              secure
+              autoComplete="password"
+              textContentType="password"
+              returnKeyType="go"
+              value={vm.password}
+              onChangeText={vm.setPassword}
+              onSubmitEditing={vm.submit}
+            />
+
+            {vm.error ? (
+              <View style={styles.error} accessibilityLiveRegion="polite">
+                <Feather name="alert-circle" size={16} color={colors.danger} />
+                <Text style={styles.errorText}>{vm.error}</Text>
+              </View>
+            ) : null}
+
+            <Button label="Se connecter" icon="log-in" onPress={vm.submit} loading={vm.loading} />
+          </View>
+
+          <Text style={styles.help}>
+            Mot de passe oublié ? Adressez-vous au responsable de la cité universitaire.
+          </Text>
+          <Text style={styles.version}>SJI FIX · Version {Constants.expoConfig?.version}</Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  subtitle: { color: colors.muted, marginBottom: 12 },
-  input: {
+  safe: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
+  content: { padding: 20, paddingTop: 16, gap: 20, flexGrow: 1 },
+  hero: {
+    backgroundColor: colors.navy,
+    borderRadius: 22,
+    padding: 20,
+    gap: 10,
+    overflow: 'hidden',
+  },
+  heroBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  heroDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#fff' },
+  heroBadgeText: { fontFamily: fonts.bold, fontSize: 11, color: '#fff' },
+  heroTitle: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: '#fff', maxWidth: '85%' },
+  heroText: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.75)', maxWidth: '85%' },
+  heroWatermark: { position: 'absolute', right: -18, bottom: -22, transform: [{ rotate: '-15deg' }] },
+  header: { gap: 6 },
+  card: {
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
-    padding: 14,
-    fontSize: 16,
+    borderRadius: radius.xl,
+    padding: 16,
+    gap: 14,
   },
-  error: { color: colors.danger },
+  error: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.dangerLight,
+    borderRadius: radius.sm,
+    padding: 12,
+  },
+  errorText: { flex: 1, fontFamily: fonts.medium, fontSize: 13, color: colors.danger },
+  help: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted, textAlign: 'center', lineHeight: 18 },
+  version: { fontFamily: fonts.medium, fontSize: 11, color: colors.eyebrow, textAlign: 'center', marginTop: 'auto' },
 });

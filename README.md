@@ -1,6 +1,6 @@
-# IUSJC Incidents
+# SJI FIX
 
-Application mobile de gestion des incidents et des interventions de la cité universitaire de l'IUSJC
+SJI FIX : application mobile de gestion des incidents et des interventions de la cité universitaire de l'IUSJC
 (projet 4, INP3286 – Conception d'application mobile, L3 ISI).
 
 L'application mobile sert d'interface terrain ; **Odoo Community (module Maintenance)** centralise les données.

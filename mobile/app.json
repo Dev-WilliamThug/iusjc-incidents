@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "IUSJC Incidents",
-    "slug": "iusjc-incidents",
+    "name": "SJI FIX",
+    "slug": "sji-fix",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#142B4A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -45,9 +45,18 @@
           "cameraPermission": "La caméra permet de photographier un incident."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#FBFCFE"
+        }
+      ]
     ],
-    "scheme": "iusjcincidents",
+    "scheme": "sjifix",
     "experiments": {
       "typedRoutes": true
     },

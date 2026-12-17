@@ -1,7 +1,12 @@
 import * as SQLite from 'expo-sqlite';
 
 // Base locale : cache des données Odoo + file d'attente (outbox) pour le mode hors connexion.
-export const db = SQLite.openDatabaseSync('iusjc_incidents.db');
+let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+export function getDb(): Promise<SQLite.SQLiteDatabase> {
+  dbPromise ??= SQLite.openDatabaseAsync('sji_fix.db');
+  return dbPromise;
+}
 
 const MIGRATIONS: string[] = [
   `CREATE TABLE IF NOT EXISTS rooms (
@@ -23,12 +28,13 @@ const MIGRATIONS: string[] = [
    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);`,
 ];
 
-export function migrate() {
-  const row = db.getFirstSync<{ user_version: number }>('PRAGMA user_version');
+export async function migrate() {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
   while (version < MIGRATIONS.length) {
-    db.execSync(MIGRATIONS[version]);
+    await db.execAsync(MIGRATIONS[version]);
     version += 1;
-    db.execSync(`PRAGMA user_version = ${version}`);
+    await db.execAsync(`PRAGMA user_version = ${version}`);
   }
 }
