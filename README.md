@@ -45,6 +45,6 @@ Les modules natifs (caméra, notifications) nécessitent un *development build* 
 `npx eas-cli build --profile development --platform android`.
 
 ### Publication Play Store
-- Package Android : `cm.iusjc.incidents` (**ne jamais le modifier** après le premier envoi).
+- Package Android : `cm.sji.fix` (**ne jamais le modifier** après le premier envoi).
 - `npx eas-cli build --profile production --platform android` produit l'AAB (versionCode auto-incrémenté).
 - Le premier AAB s'envoie à la main dans la Play Console (piste *Test fermé*), les suivants via `npx eas-cli submit`.
