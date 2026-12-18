@@ -13,7 +13,7 @@ interface Props extends TextInputProps {
 }
 
 /** Champ de saisie au style des formulaires de la maquette (fond gris clair, coins 11). */
-export function TextField({ ref, label, icon, secure, style, ...props }: Props) {
+export function TextField({ ref, label, icon, secure, style, onFocus, onBlur, ...props }: Props) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
   return (
@@ -25,16 +25,16 @@ export function TextField({ ref, label, icon, secure, style, ...props }: Props) 
           ref={ref}
           placeholderTextColor={colors.eyebrow}
           secureTextEntry={secure && hidden}
+          style={[styles.input, style]}
+          {...props}
           onFocus={(e) => {
             setFocused(true);
-            props.onFocus?.(e);
+            onFocus?.(e);
           }}
           onBlur={(e) => {
             setFocused(false);
-            props.onBlur?.(e);
+            onBlur?.(e);
           }}
-          style={[styles.input, style]}
-          {...props}
         />
         {secure ? (
           <Pressable

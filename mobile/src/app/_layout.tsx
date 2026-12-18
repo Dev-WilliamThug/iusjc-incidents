@@ -10,6 +10,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { migrate } from '../data/db/database';
 import { useAuthStore } from '../stores/auth.store';
 import { colors } from '../theme';
@@ -41,9 +42,9 @@ export default function RootLayout() {
   if (!appReady) return null;
 
   return (
-    <>
+    <KeyboardProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
-    </>
+    </KeyboardProvider>
   );
 }

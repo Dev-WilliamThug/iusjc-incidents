@@ -2,14 +2,8 @@ import { Feather } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { Redirect } from 'expo-router';
 import { useRef } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandMark } from '../../components/BrandMark';
 import { Button } from '../../components/Button';
@@ -17,6 +11,9 @@ import { TextField, type TextFieldRef } from '../../components/TextField';
 import { useAuthStore } from '../../stores/auth.store';
 import { colors, fonts, radius, type } from '../../theme';
 import { useLoginViewModel } from '../../viewmodels/useLoginViewModel';
+
+/** Espace gardé entre le champ actif et le haut du clavier (laisse voir le bouton). */
+const KEYBOARD_GAP = 96;
 
 export default function LoginScreen() {
   const user = useAuthStore((s) => s.user);
@@ -27,8 +24,15 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {/* Fait défiler le formulaire pour garder le champ actif (et le bouton) au-dessus du clavier,
+          sur iOS comme sur Android (edge-to-edge, où adjustResize n'agit plus). */}
+      <KeyboardAwareScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={KEYBOARD_GAP}
+        showsVerticalScrollIndicator={false}
+      >
           <BrandMark />
 
           <View style={styles.hero}>
@@ -91,8 +95,7 @@ export default function LoginScreen() {
             Mot de passe oublié ? Adressez-vous au responsable de la cité universitaire.
           </Text>
           <Text style={styles.version}>SJI FIX · Version {Constants.expoConfig?.version}</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
