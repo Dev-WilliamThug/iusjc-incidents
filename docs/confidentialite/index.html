@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SJI FIX – Politique de confidentialité</title>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: #17243a; background: #f3f5f8; margin: 0; line-height: 1.6; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .mark { width: 44px; height: 44px; border-radius: 14px; background: #142b4a; color: #fff; display: grid; place-items: center; font-weight: 800; }
+    h1 { font-size: 28px; margin: 0; }
+    h2 { font-size: 18px; margin-top: 32px; color: #142b4a; }
+    section { background: #fff; border: 1px solid #e7ebf0; border-radius: 18px; padding: 4px 22px 18px; margin-top: 16px; }
+    small, .muted { color: #7b8798; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e7ebf0; vertical-align: top; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark">SJI</div>
+    <div>
+      <h1>Politique de confidentialité – SJI FIX</h1>
+      <small>Dernière mise à jour : 18 décembre 2026</small>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Présentation</h2>
+    <p>SJI FIX est une application mobile de gestion des incidents et des interventions de la cité universitaire de
+      Saint Jean Ingénieur (IUSJC). Elle permet aux étudiants résidents de signaler un problème (plomberie, électricité,
+      mobilier…), aux techniciens de traiter les interventions et aux responsables de suivre leur avancement.</p>
+    <p>L'application a été développée dans le cadre d'un projet académique (INP3286 – Conception d'application mobile).
+      Les données sont gérées par le service de maintenance de la cité universitaire, dans son logiciel Odoo.</p>
+  </section>
+
+  <section>
+    <h2>2. Données collectées</h2>
+    <table>
+      <tr><th>Donnée</th><th>Utilisation</th></tr>
+      <tr><td>Nom, matricule ou identifiant</td><td>Vous identifier et afficher vos propres signalements.</td></tr>
+      <tr><td>Mot de passe</td><td>Vous authentifier. Il n'est jamais stocké en clair : seul un jeton de session est conservé, chiffré, sur votre téléphone.</td></tr>
+      <tr><td>Chambre et équipement concernés</td><td>Localiser l'incident pour l'équipe de maintenance.</td></tr>
+      <tr><td>Description, commentaires et photos d'un incident</td><td>Décrire le problème et prouver sa résolution.</td></tr>
+      <tr><td>Jeton de notification</td><td>Vous prévenir quand un incident vous est affecté ou qu'il est résolu.</td></tr>
+    </table>
+    <p class="muted">L'application ne collecte ni position GPS, ni contacts, ni données publicitaires, et n'intègre aucun outil de suivi ou de mesure d'audience.</p>
+  </section>
+
+  <section>
+    <h2>3. Autorisations de l'appareil</h2>
+    <ul>
+      <li><strong>Caméra</strong> : scanner le QR Code d'une chambre ou d'un équipement, et photographier un incident.</li>
+      <li><strong>Photos</strong> : joindre une image existante à un incident.</li>
+      <li><strong>Notifications</strong> : recevoir les mises à jour de vos incidents.</li>
+    </ul>
+    <p>Ces autorisations ne sont utilisées que lorsque vous lancez l'action correspondante.</p>
+  </section>
+
+  <section>
+    <h2>4. Stockage et partage</h2>
+    <p>Les données sont envoyées de manière chiffrée (HTTPS) au serveur Odoo de la cité universitaire. Une copie locale est
+      gardée sur le téléphone pour permettre l'utilisation hors connexion ; elle est supprimée à la déconnexion.</p>
+    <p>Les données ne sont ni vendues ni partagées à des fins commerciales. Elles ne sont accessibles qu'au personnel de
+      maintenance et aux responsables de la cité universitaire. L'envoi des notifications passe par le service Expo Push
+      (et Firebase Cloud Messaging de Google), qui ne reçoit que le jeton de l'appareil et le texte de la notification.</p>
+  </section>
+
+  <section>
+    <h2>5. Conservation et suppression</h2>
+    <p>Les signalements sont conservés tant que vous résidez à la cité universitaire, puis pendant la durée nécessaire au
+      suivi de la maintenance. Vous pouvez demander l'accès, la correction ou la suppression de vos données auprès du
+      responsable de la cité universitaire ou à l'adresse ci-dessous.</p>
+  </section>
+
+  <section>
+    <h2>6. Contact</h2>
+    <p>Pour toute question concernant cette politique : <strong>williamngassam2910@gmail.com</strong></p>
+  </section>
+</main>
+</body>
+</html>
