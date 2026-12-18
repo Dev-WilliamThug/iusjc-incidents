@@ -61,7 +61,16 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "http://10.0.2.2:8069"
-    }
+      "apiUrl": "http://10.0.2.2:8069",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "41e72a13-1a69-41e2-b3e4-7e9e888be997"
+      }
+    },
+    "owner": "william_ngassam"
   }
 }
