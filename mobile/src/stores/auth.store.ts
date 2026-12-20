@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { setAuthToken } from '../data/api/client';
+import { backend, BackendError } from '../data/backend';
 import type { User } from '../models';
 import { secureStorage } from '../services/secureStorage';
 
@@ -12,19 +12,27 @@ interface AuthState {
   restore: () => Promise<void>;
   signIn: (token: string, user: User) => Promise<void>;
   signOut: () => Promise<void>;
+  /** À appeler quand le backend refuse la session (jeton expiré ou révoqué). */
+  handleBackendError: (e: unknown) => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   token: null,
   ready: false,
+
   restore: async () => {
     try {
       const raw = await secureStorage.get(KEY);
       if (raw) {
         const { token, user } = JSON.parse(raw);
-        setAuthToken(token);
         set({ token, user });
+        // Vérification en arrière-plan. Hors connexion, la session locale est conservée
+        // (mode hors ligne) ; une session refusée renvoie à l'écran de connexion.
+        backend
+          .me(token)
+          .then((fresh) => get().signIn(token, fresh))
+          .catch((e) => get().handleBackendError(e));
       }
     } catch (e) {
       console.warn('Session illisible, reconnexion nécessaire', e);
@@ -32,14 +40,23 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ ready: true });
     }
   },
+
   signIn: async (token, user) => {
     await secureStorage.set(KEY, JSON.stringify({ token, user }));
-    setAuthToken(token);
     set({ token, user });
   },
+
   signOut: async () => {
+    const token = get().token;
+    if (token) await backend.logout(token).catch(() => undefined);
     await secureStorage.remove(KEY);
-    setAuthToken(null);
     set({ token: null, user: null });
+  },
+
+  handleBackendError: (e) => {
+    if (e instanceof BackendError && e.code === 'unauthorized' && get().token) {
+      secureStorage.remove(KEY).catch(() => undefined);
+      set({ token: null, user: null });
+    }
   },
 }));

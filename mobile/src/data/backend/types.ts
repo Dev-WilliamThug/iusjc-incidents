@@ -1,0 +1,42 @@
+import type { Equipment, Incident, NewIncident, Room, User } from '../../models';
+
+export interface Session {
+  token: string;
+  user: User;
+}
+
+/**
+ * Contrat entre l'application et le backend.
+ *
+ * Les écrans et les ViewModels ne parlent qu'à cette interface. Pour passer à Firebase,
+ * Supabase ou Odoo, il suffit d'écrire une nouvelle implémentation et de la sélectionner
+ * dans `data/backend/index.ts` : aucun écran n'est à modifier.
+ *
+ * Règle d'accès (appliquée par le backend, jamais seulement par l'app) :
+ * étudiant → ses propres incidents ; technicien → ceux qui lui sont affectés ; responsable → tous.
+ */
+export interface Backend {
+  readonly name: string;
+
+  login(login: string, password: string): Promise<Session>;
+  /** Vérifie la session courante et renvoie l'utilisateur à jour. */
+  me(token: string): Promise<User>;
+  logout(token: string): Promise<void>;
+
+  listRooms(): Promise<Room[]>;
+  listEquipments(): Promise<Equipment[]>;
+
+  /** Incidents visibles par l'utilisateur connecté (filtrage par rôle côté backend). */
+  listIncidents(user: User): Promise<Incident[]>;
+  createIncident(user: User, input: NewIncident, clientUuid: string): Promise<Incident>;
+}
+
+/** Erreur métier affichable telle quelle à l'utilisateur. */
+export class BackendError extends Error {
+  constructor(
+    message: string,
+    public readonly code: 'unauthorized' | 'network' | 'invalid' | 'unknown' = 'unknown',
+  ) {
+    super(message);
+  }
+}

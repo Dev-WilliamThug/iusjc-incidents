@@ -1,8 +1,10 @@
 import { Redirect, Stack } from 'expo-router';
 import { useAuthStore } from '../../stores/auth.store';
+import { colors } from '../../theme';
 
-export default function Layout() {
+
+export default function StudentLayout() {
   const user = useAuthStore((s) => s.user);
   if (!user || user.role !== 'student') return <Redirect href="/" />;
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />;
 }

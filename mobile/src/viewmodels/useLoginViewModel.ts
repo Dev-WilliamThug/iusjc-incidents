@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { authApi } from '../data/api/auth.api';
+import { backend } from '../data/backend';
 import { useAuthStore } from '../stores/auth.store';
 
 export function useLoginViewModel() {
@@ -17,7 +17,7 @@ export function useLoginViewModel() {
     setLoading(true);
     setError(null);
     try {
-      const { token, user } = await authApi.login(login.trim(), password);
+      const { token, user } = await backend.login(login.trim(), password);
       await signIn(token, user);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Connexion impossible.');

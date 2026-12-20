@@ -69,7 +69,8 @@
       },
       "eas": {
         "projectId": "41e72a13-1a69-41e2-b3e4-7e9e888be997"
-      }
+      },
+      "backend": "demo"
     },
     "owner": "william_ngassam"
   }
