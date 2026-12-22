@@ -1,4 +1,4 @@
-import type { Equipment, Incident, NewIncident, Room, User } from '../../models';
+import type { Equipment, Incident, IncidentStage, NewIncident, Room, Student, Technician, User } from '../../models';
 
 export interface Session {
   token: string;
@@ -29,6 +29,18 @@ export interface Backend {
   /** Incidents visibles par l'utilisateur connecté (filtrage par rôle côté backend). */
   listIncidents(user: User): Promise<Incident[]>;
   createIncident(user: User, input: NewIncident, clientUuid: string): Promise<Incident>;
+
+  /** Étudiants résidents (responsable uniquement, lecture seule pour l'instant). */
+  listStudents(user: User): Promise<Student[]>;
+  /** Techniciens et leur charge (responsable uniquement). */
+  listTechnicians(user: User): Promise<Technician[]>;
+  /** Affecte (ou réaffecte) un incident à un technicien — responsable uniquement. Nouveau → Affecté. */
+  assignIncident(user: User, clientUuid: string, technicianId: number): Promise<Incident>;
+  /**
+   * Fait avancer le workflow. Le backend vérifie la transition et le rôle :
+   * technicien affecté : Affecté → En cours → Résolu ; responsable : Résolu → Clôturé.
+   */
+  updateStage(user: User, clientUuid: string, stage: IncidentStage): Promise<Incident>;
 
   /** Backend de démonstration uniquement : remet les données d'exemple à zéro. */
   resetDemoData?(): Promise<void>;

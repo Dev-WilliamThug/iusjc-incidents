@@ -21,6 +21,7 @@ export function FilterTabs<T extends string>({ options, value, onChange, counts 
             onPress={() => onChange(o.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
+            aria-selected={active}
             style={[styles.pill, active && styles.active]}
           >
             <Text style={[styles.label, active && styles.activeLabel]}>

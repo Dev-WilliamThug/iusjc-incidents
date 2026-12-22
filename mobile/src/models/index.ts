@@ -18,6 +18,24 @@ export interface User {
   roomId: number | null; // chambre de l'étudiant (null pour le personnel)
 }
 
+/** Étudiant résident, tel que le voit le responsable dans la gestion des comptes. */
+export interface Student {
+  id: number; // partnerId
+  name: string;
+  matricule: string;
+  roomId: number | null;
+  roomName: string | null;
+  active: boolean;
+}
+
+/** Technicien de maintenance, avec sa charge de travail actuelle. */
+export interface Technician {
+  id: number;
+  name: string;
+  /** Incidents affectés et non résolus. */
+  openCount: number;
+}
+
 export interface Room {
   id: number;
   name: string;

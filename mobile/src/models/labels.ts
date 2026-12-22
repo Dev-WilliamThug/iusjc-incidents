@@ -54,3 +54,13 @@ export function formatDateTime(iso: string): string {
 
 export const formatLongDate = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** Couleurs des catégories dans les graphiques (palette de la maquette). */
+export const CATEGORY_COLORS: Record<IncidentCategory, string> = {
+  plumbing: colors.primary,
+  electricity: colors.navy,
+  furniture: colors.warning,
+  ventilation: '#14B8A6',
+  reseau: '#8B5CF6',
+  other: '#CBD5E1',
+};

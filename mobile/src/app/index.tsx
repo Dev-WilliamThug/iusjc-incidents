@@ -6,6 +6,6 @@ export default function Index() {
   const user = useAuthStore((s) => s.user);
   if (!user) return <Redirect href="/login" />;
   if (user.role === 'technician') return <Redirect href="/(tech)" />;
-  if (user.role === 'manager') return <Redirect href="/(manager)" />;
+  if (user.role === 'manager') return <Redirect href="/(manager)/(tabs)" />;
   return <Redirect href="/(student)/(tabs)" />;
 }

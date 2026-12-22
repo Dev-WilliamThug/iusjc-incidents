@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 SJI FIX : application mobile de gestion des incidents de la cité universitaire de l'IUSJC (projet INP3286, L3 ISI). Le dépôt est en français (code commenté, docs, commits) : rester dans cette langue.
 
 Deux parties indépendantes :

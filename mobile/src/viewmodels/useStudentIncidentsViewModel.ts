@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Incident, IncidentStage } from '../models';
+import type { IncidentStage } from '../models';
+import { matchesQuery, normalize } from '../models/search';
 import { useAuthStore } from '../stores/auth.store';
 import { useIncidentsStore } from '../stores/incidents.store';
 
@@ -17,16 +18,6 @@ export const FILTERS: { key: IncidentFilter; label: string }[] = [
   { key: 'in_progress', label: 'En cours' },
   { key: 'done', label: 'Résolus' },
 ];
-
-/** Minuscules sans accents, pour une recherche tolérante (« electricite » trouve « Électricité »). */
-const normalize = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-
-const matches = (i: Incident, q: string) =>
-  [i.name, i.reference, i.roomName, i.equipmentName ?? '', i.description].some((f) => normalize(f).includes(q));
 
 /** Liste « Mes incidents » : recherche + filtre par statut. */
 export function useStudentIncidentsViewModel() {
@@ -56,7 +47,7 @@ export function useStudentIncidentsViewModel() {
   const visible = useMemo(() => {
     const q = normalize(query.trim());
     return items.filter(
-      (i) => (filter === 'all' || FILTER_STAGES[filter].includes(i.stage)) && (!q || matches(i, q)),
+      (i) => (filter === 'all' || FILTER_STAGES[filter].includes(i.stage)) && matchesQuery(i, q),
     );
   }, [items, filter, query]);
 
