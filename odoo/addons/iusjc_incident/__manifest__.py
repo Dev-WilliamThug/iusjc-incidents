@@ -9,7 +9,12 @@
         "security/ir.model.access.csv",
         "data/maintenance_stage_data.xml",
         "views/location_views.xml",
+        "views/res_partner_views.xml",
     ],
+    "demo": [
+        "demo/demo_data.xml",
+    ],
+    "external_dependencies": {"python": ["passlib"]},
     "installable": True,
     "application": True,
 }

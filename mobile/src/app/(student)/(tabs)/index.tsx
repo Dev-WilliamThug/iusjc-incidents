@@ -5,16 +5,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../../components/Button';
 import { IncidentCard } from '../../../components/IncidentCard';
 import { StatCard } from '../../../components/StatCard';
+import { useTabBarSpace } from '../../../theme/tabBar';
 import { colors, fonts, type } from '../../../theme';
 import { useStudentHomeViewModel } from '../../../viewmodels/useStudentHomeViewModel';
 
 export default function StudentHome() {
   const vm = useStudentHomeViewModel();
+  const tabBarSpace = useTabBarSpace();
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarSpace }]}
         refreshControl={<RefreshControl refreshing={vm.loading} onRefresh={vm.refresh} />}
       >
         {/* En-tête : date + salutation + avatar */}

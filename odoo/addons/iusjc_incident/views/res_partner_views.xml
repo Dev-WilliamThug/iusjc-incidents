@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Onglet « Application SJI FIX » sur la fiche contact -->
+    <record id="view_partner_form_iusjc" model="ir.ui.view">
+        <field name="name">res.partner.form.iusjc</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Application SJI FIX" name="iusjc_mobile">
+                    <group>
+                        <group>
+                            <field name="is_student"/>
+                            <field name="matricule" invisible="not is_student" required="is_student"/>
+                            <field name="room_id" invisible="not is_student"/>
+                        </group>
+                        <group invisible="not is_student" groups="maintenance.group_equipment_manager">
+                            <field name="has_mobile_access"/>
+                            <field name="mobile_password" password="True"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_list_iusjc_students" model="ir.ui.view">
+        <field name="name">res.partner.list.iusjc.students</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="matricule"/>
+                <field name="name"/>
+                <field name="room_id"/>
+                <field name="email"/>
+                <field name="has_mobile_access"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="iusjc_student_action" model="ir.actions.act_window">
+        <field name="name">Étudiants résidents</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_partner_list_iusjc_students"/>
+        <field name="domain">[("is_student", "=", True)]</field>
+        <field name="context">{"default_is_student": True, "default_is_company": False}</field>
+    </record>
+
+    <menuitem id="menu_iusjc_student" action="iusjc_student_action" parent="menu_iusjc_location" sequence="4"/>
+</odoo>

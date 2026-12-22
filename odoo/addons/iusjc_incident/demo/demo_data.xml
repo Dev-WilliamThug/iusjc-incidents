@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Données de démonstration (chargées uniquement dans une base « avec démo ») -->
+    <record id="demo_building_b" model="iusjc.building">
+        <field name="name">Bâtiment B</field>
+    </record>
+    <record id="demo_floor_1" model="iusjc.floor">
+        <field name="name">1er étage</field><field name="number">1</field>
+        <field name="building_id" ref="demo_building_b"/>
+    </record>
+    <record id="demo_floor_2" model="iusjc.floor">
+        <field name="name">2e étage</field><field name="number">2</field>
+        <field name="building_id" ref="demo_building_b"/>
+    </record>
+    <record id="demo_floor_3" model="iusjc.floor">
+        <field name="name">3e étage</field><field name="number">3</field>
+        <field name="building_id" ref="demo_building_b"/>
+    </record>
+    <record id="demo_room_b104" model="iusjc.room">
+        <field name="name">B-104</field><field name="floor_id" ref="demo_floor_1"/>
+        <field name="qr_code">IUSJC:ROOM:B104</field>
+    </record>
+    <record id="demo_room_b204" model="iusjc.room">
+        <field name="name">B-204</field><field name="floor_id" ref="demo_floor_2"/>
+        <field name="qr_code">IUSJC:ROOM:B204</field>
+    </record>
+    <record id="demo_room_b305" model="iusjc.room">
+        <field name="name">B-305</field><field name="floor_id" ref="demo_floor_3"/>
+        <field name="qr_code">IUSJC:ROOM:B305</field>
+    </record>
+
+    <record id="demo_eq_lavabo_b204" model="maintenance.equipment">
+        <field name="name">Lavabo B-204</field><field name="room_id" ref="demo_room_b204"/>
+        <field name="qr_code">IUSJC:EQ:LAV-B204</field>
+    </record>
+    <record id="demo_eq_ventilo_b204" model="maintenance.equipment">
+        <field name="name">Ventilateur B-204</field><field name="room_id" ref="demo_room_b204"/>
+        <field name="qr_code">IUSJC:EQ:VEN-B204</field>
+    </record>
+    <record id="demo_eq_lit_b104" model="maintenance.equipment">
+        <field name="name">Lit B-104</field><field name="room_id" ref="demo_room_b104"/>
+        <field name="qr_code">IUSJC:EQ:LIT-B104</field>
+    </record>
+
+    <!-- Étudiants : matricule SJI2026001 / SJI2026002, mot de passe demo1234 -->
+    <record id="demo_student_jordan" model="res.partner">
+        <field name="name">Jordan Tchinda</field>
+        <field name="is_student" eval="True"/>
+        <field name="matricule">SJI2026001</field>
+        <field name="room_id" ref="demo_room_b204"/>
+        <field name="mobile_password">demo1234</field>
+    </record>
+    <record id="demo_student_awa" model="res.partner">
+        <field name="name">Awa Ndiaye</field>
+        <field name="is_student" eval="True"/>
+        <field name="matricule">SJI2026002</field>
+        <field name="room_id" ref="demo_room_b104"/>
+        <field name="mobile_password">demo1234</field>
+    </record>
+
+    <!-- Technicien : identifiant tech / mot de passe demo1234 -->
+    <record id="demo_user_tech" model="res.users">
+        <field name="name">Alain Mbarga</field>
+        <field name="login">tech</field>
+        <field name="password">demo1234</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>
+    </record>
+    <!-- Responsable : identifiant responsable / mot de passe demo1234 -->
+    <record id="demo_user_manager" model="res.users">
+        <field name="name">Responsable cité</field>
+        <field name="login">responsable</field>
+        <field name="password">demo1234</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maintenance.group_equipment_manager')])]"/>
+    </record>
+
+    <!-- Incidents -->
+    <record id="demo_incident_fuite" model="maintenance.request">
+        <field name="name">Fuite sous le lavabo</field>
+        <field name="description">Une fuite d'eau est visible sous le lavabo depuis ce matin.</field>
+        <field name="room_id" ref="demo_room_b204"/>
+        <field name="equipment_id" ref="demo_eq_lavabo_b204"/>
+        <field name="incident_category">plumbing</field>
+        <field name="priority">2</field>
+        <field name="reporter_partner_id" ref="demo_student_jordan"/>
+        <field name="user_id" ref="demo_user_tech"/>
+        <field name="stage_id" ref="stage_in_progress"/>
+    </record>
+    <record id="demo_incident_lit" model="maintenance.request">
+        <field name="name">Lit cassé</field>
+        <field name="description">Un pied du lit est cassé.</field>
+        <field name="room_id" ref="demo_room_b104"/>
+        <field name="equipment_id" ref="demo_eq_lit_b104"/>
+        <field name="incident_category">furniture</field>
+        <field name="priority">1</field>
+        <field name="reporter_partner_id" ref="demo_student_awa"/>
+        <field name="stage_id" ref="stage_new"/>
+    </record>
+</odoo>

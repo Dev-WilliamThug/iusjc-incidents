@@ -181,6 +181,8 @@ export const demoBackend: Backend = {
     await save([incident, ...all]);
     return incident;
   },
+
+  resetDemoData: () => resetDemoData(),
 };
 
 /** Remet les données de démo à zéro (bouton dans le profil). */

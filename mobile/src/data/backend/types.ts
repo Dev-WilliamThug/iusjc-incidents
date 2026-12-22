@@ -29,6 +29,9 @@ export interface Backend {
   /** Incidents visibles par l'utilisateur connecté (filtrage par rôle côté backend). */
   listIncidents(user: User): Promise<Incident[]>;
   createIncident(user: User, input: NewIncident, clientUuid: string): Promise<Incident>;
+
+  /** Backend de démonstration uniquement : remet les données d'exemple à zéro. */
+  resetDemoData?(): Promise<void>;
 }
 
 /** Erreur métier affichable telle quelle à l'utilisateur. */
