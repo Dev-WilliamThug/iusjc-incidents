@@ -10,7 +10,7 @@ interface IncidentsState {
   loadedAt: number | null;
   load: (user: User) => Promise<void>;
   create: (user: User, input: NewIncident) => Promise<Incident>;
-  assign: (user: User, clientUuid: string, technicianId: number) => Promise<Incident>;
+  assign: (user: User, clientUuid: string, technicianId: string) => Promise<Incident>;
   setStage: (user: User, clientUuid: string, stage: IncidentStage) => Promise<Incident>;
   reset: () => void;
 }

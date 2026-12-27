@@ -11,16 +11,16 @@ export type Priority = '0' | '1' | '2' | '3';
 export type IncidentCategory = 'plumbing' | 'electricity' | 'furniture' | 'ventilation' | 'reseau' | 'other';
 
 export interface User {
-  id: number;
+  id: string;
   name: string;
   role: Role;
-  partnerId: number;
+  partnerId: string;
   roomId: number | null; // chambre de l'étudiant (null pour le personnel)
 }
 
 /** Étudiant résident, tel que le voit le responsable dans la gestion des comptes. */
 export interface Student {
-  id: number; // partnerId
+  id: string; // identifiant du compte
   name: string;
   matricule: string;
   roomId: number | null;
@@ -30,7 +30,7 @@ export interface Student {
 
 /** Technicien de maintenance, avec sa charge de travail actuelle. */
 export interface Technician {
-  id: number;
+  id: string;
   name: string;
   /** Incidents affectés et non résolus. */
   openCount: number;
@@ -65,9 +65,9 @@ export interface Incident {
   category: IncidentCategory;
   priority: Priority;
   stage: IncidentStage;
-  technicianId: number | null;
+  technicianId: string | null;
   technicianName: string | null;
-  reporterPartnerId: number;
+  reporterPartnerId: string;
   photos: string[]; // URI locales ou URL distantes
   createdAt: string; // ISO 8601
   updatedAt: string;

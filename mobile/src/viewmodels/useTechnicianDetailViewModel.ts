@@ -6,7 +6,7 @@ import { useIncidentsStore } from '../stores/incidents.store';
 import { initialsOf, technicianStats } from './useTechniciansViewModel';
 
 /** Fiche d'un technicien : interventions en cours et terminées. */
-export function useTechnicianDetailViewModel(id: number) {
+export function useTechnicianDetailViewModel(id: string) {
   const user = useAuthStore((s) => s.user);
   const { items, loadedAt, load } = useIncidentsStore();
   const [technician, setTechnician] = useState<Technician | null>(null);

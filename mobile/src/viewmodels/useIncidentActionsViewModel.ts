@@ -47,7 +47,7 @@ export function useIncidentActionsViewModel(incident: Incident | null) {
       label: t.name,
       hint: t.openCount === 0 ? 'Disponible' : `${t.openCount} intervention${t.openCount > 1 ? 's' : ''} en cours`,
     })),
-    assign: (technicianId: number) => {
+    assign: (technicianId: string) => {
       if (!user || !incident || technicianId === incident.technicianId) return;
       run(() => assign(user, incident.clientUuid, technicianId));
     },

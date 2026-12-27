@@ -11,7 +11,7 @@ import { useStudentDetailViewModel } from '../../../viewmodels/useStudentDetailV
 /** Fiche étudiant consultée par le responsable : informations + désactivation du compte. */
 export default function StudentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const vm = useStudentDetailViewModel(Number(id));
+  const vm = useStudentDetailViewModel(id);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>

@@ -49,19 +49,20 @@ export default function LoginScreen() {
             <Text style={type.eyebrow}>Connexion</Text>
             <Text style={type.h1}>Bienvenue</Text>
             <Text style={type.body}>
-              Étudiants : utilisez votre matricule. Techniciens et responsables : votre identifiant Odoo.
+              Connectez-vous avec l’adresse e-mail de votre compte.
             </Text>
           </View>
 
           <View style={styles.card}>
             <TextField
-              label="Matricule ou identifiant"
-              icon="user"
-              placeholder="ex. SJI2026001"
+              label="Adresse e-mail"
+              icon="mail"
+              placeholder="prenom.nom@exemple.com"
+              keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
-              autoComplete="username"
-              textContentType="username"
+              autoComplete="email"
+              textContentType="emailAddress"
               returnKeyType="next"
               value={vm.login}
               onChangeText={vm.setLogin}

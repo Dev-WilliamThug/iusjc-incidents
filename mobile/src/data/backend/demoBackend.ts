@@ -10,19 +10,19 @@ import { BackendError, type Backend, type Session } from './types';
  * Comptes : SJI2026001 / SJI2026002 (étudiants), tech (technicien), responsable — mot de passe demo1234.
  */
 
-// v2 : jeu de données enrichi pour le tableau de bord du responsable.
-const STORE_KEY = 'sjifix.demo.incidents.v2';
+// v3 : identifiants des personnes en texte, comme dans Supabase.
+const STORE_KEY = 'sjifix.demo.incidents.v3';
 const PASSWORD = 'demo1234';
 const LATENCY_MS = 350;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const ACCOUNTS: { login: string; user: User }[] = [
-  { login: 'sji2026001', user: { id: 101, name: 'Jordan Tchinda', role: 'student', partnerId: 101, roomId: 2 } },
-  { login: 'sji2026002', user: { id: 102, name: 'Awa Ndiaye', role: 'student', partnerId: 102, roomId: 1 } },
-  { login: 'tech', user: { id: 201, name: 'Alain Mbarga', role: 'technician', partnerId: 201, roomId: null } },
-  { login: 'tech2', user: { id: 202, name: 'Paul Ngono', role: 'technician', partnerId: 202, roomId: null } },
-  { login: 'responsable', user: { id: 301, name: 'Claire Essomba', role: 'manager', partnerId: 301, roomId: null } },
+  { login: 'sji2026001', user: { id: '101', name: 'Jordan Tchinda', role: 'student', partnerId: '101', roomId: 2 } },
+  { login: 'sji2026002', user: { id: '102', name: 'Awa Ndiaye', role: 'student', partnerId: '102', roomId: 1 } },
+  { login: 'tech', user: { id: '201', name: 'Alain Mbarga', role: 'technician', partnerId: '201', roomId: null } },
+  { login: 'tech2', user: { id: '202', name: 'Paul Ngono', role: 'technician', partnerId: '202', roomId: null } },
+  { login: 'responsable', user: { id: '301', name: 'Claire Essomba', role: 'manager', partnerId: '301', roomId: null } },
 ];
 
 // Chambres d'origine (ids 1 à 4, utilisées par les incidents et les comptes de démo) + le reste de la cité.
@@ -108,7 +108,7 @@ function seed(): Incident[] {
       priority: '1',
       technicianId: null,
       technicianName: null,
-      reporterPartnerId: 101,
+      reporterPartnerId: '101',
       photos: [],
       createdAt: daysAgo(0, 8, 42),
       updatedAt: daysAgo(0, 8, 42),
@@ -119,13 +119,13 @@ function seed(): Incident[] {
   return [
     base({
       id: 248, name: 'Fuite sous le lavabo', roomId: 2, equipmentId: 3, equipmentName: 'Lavabo',
-      category: 'plumbing', priority: '2', stage: 'in_progress', technicianId: 201, technicianName: 'Alain Mbarga',
+      category: 'plumbing', priority: '2', stage: 'in_progress', technicianId: '201', technicianName: 'Alain Mbarga',
       description: 'Une fuite d’eau est visible sous le lavabo depuis ce matin. Le sol commence à être humide.',
       createdAt: daysAgo(0, 8, 42), updatedAt: daysAgo(0, 10, 5),
     }),
     base({
       id: 231, name: 'Prise murale défectueuse', roomId: 2, equipmentId: 4, equipmentName: 'Prise murale',
-      category: 'electricity', stage: 'resolved', technicianId: 201, technicianName: 'Alain Mbarga',
+      category: 'electricity', stage: 'resolved', technicianId: '201', technicianName: 'Alain Mbarga',
       description: 'La prise près du bureau ne fonctionne plus.',
       createdAt: daysAgo(6, 16, 20), updatedAt: daysAgo(5, 11, 0),
     }),
@@ -136,25 +136,25 @@ function seed(): Incident[] {
     }),
     base({
       id: 242, name: 'Lit cassé', roomId: 1, equipmentId: 1, equipmentName: 'Lit', category: 'furniture',
-      stage: 'assigned', technicianId: 201, technicianName: 'Alain Mbarga', reporterPartnerId: 102,
+      stage: 'assigned', technicianId: '201', technicianName: 'Alain Mbarga', reporterPartnerId: '102',
       description: 'Un pied du lit est cassé.', createdAt: daysAgo(1, 17, 15), updatedAt: daysAgo(1, 18, 0),
     }),
     // Incidents d'autres résidents : alimentent le tableau de bord du responsable.
     ...[
-      { id: 247, name: 'Climatiseur hors service', roomId: 4, equipmentId: 7, category: 'ventilation', priority: '3', stage: 'assigned', tech: 202, d: 0, h: 7, r: 103 },
-      { id: 246, name: 'Wi-Fi coupé dans la chambre', roomId: 3, category: 'reseau', priority: '2', stage: 'new', d: 0, h: 6, r: 104 },
-      { id: 245, name: 'Luminaire défectueux', roomId: 3, equipmentId: 6, category: 'electricity', priority: '1', stage: 'in_progress', tech: 202, d: 1, h: 17, r: 104 },
-      { id: 244, name: 'Robinet qui goutte', roomId: 4, category: 'plumbing', priority: '1', stage: 'resolved', tech: 201, d: 2, h: 9, r: 103 },
-      { id: 243, name: 'Court-circuit prise bureau', roomId: 1, category: 'electricity', priority: '3', stage: 'in_progress', tech: 201, d: 2, h: 20, r: 102 },
-      { id: 241, name: 'Douche bouchée', roomId: 3, category: 'plumbing', priority: '2', stage: 'new', d: 3, h: 8, r: 104 },
-      { id: 240, name: 'Chaise cassée', roomId: 4, category: 'furniture', priority: '0', stage: 'closed', tech: 202, d: 4, h: 14, r: 103 },
-      { id: 239, name: 'Ventilateur bruyant', roomId: 1, equipmentId: 2, category: 'ventilation', priority: '1', stage: 'resolved', tech: 202, d: 5, h: 11, r: 102 },
-      { id: 238, name: 'Fuite WC', roomId: 3, category: 'plumbing', priority: '3', stage: 'closed', tech: 201, d: 8, h: 10, r: 104 },
-      { id: 237, name: 'Câble réseau arraché', roomId: 4, category: 'reseau', priority: '1', stage: 'resolved', tech: 201, d: 12, h: 15, r: 103 },
-      { id: 236, name: 'Armoire sans porte', roomId: 2, equipmentId: 5, category: 'furniture', priority: '0', stage: 'closed', tech: 202, d: 18, h: 9, r: 101 },
-      { id: 235, name: 'Ampoule grillée couloir', roomId: 3, category: 'electricity', priority: '1', stage: 'closed', tech: 201, d: 24, h: 18, r: 104 },
-      { id: 234, name: 'Canalisation bouchée', roomId: 4, category: 'plumbing', priority: '2', stage: 'closed', tech: 202, d: 33, h: 8, r: 103 },
-      { id: 233, name: 'Fenêtre bloquée', roomId: 1, category: 'other', priority: '1', stage: 'closed', tech: 201, d: 40, h: 16, r: 102 },
+      { id: 247, name: 'Climatiseur hors service', roomId: 4, equipmentId: 7, category: 'ventilation', priority: '3', stage: 'assigned', tech: '202', d: 0, h: 7, r: '103' },
+      { id: 246, name: 'Wi-Fi coupé dans la chambre', roomId: 3, category: 'reseau', priority: '2', stage: 'new', d: 0, h: 6, r: '104' },
+      { id: 245, name: 'Luminaire défectueux', roomId: 3, equipmentId: 6, category: 'electricity', priority: '1', stage: 'in_progress', tech: '202', d: 1, h: 17, r: '104' },
+      { id: 244, name: 'Robinet qui goutte', roomId: 4, category: 'plumbing', priority: '1', stage: 'resolved', tech: '201', d: 2, h: 9, r: '103' },
+      { id: 243, name: 'Court-circuit prise bureau', roomId: 1, category: 'electricity', priority: '3', stage: 'in_progress', tech: '201', d: 2, h: 20, r: '102' },
+      { id: 241, name: 'Douche bouchée', roomId: 3, category: 'plumbing', priority: '2', stage: 'new', d: 3, h: 8, r: '104' },
+      { id: 240, name: 'Chaise cassée', roomId: 4, category: 'furniture', priority: '0', stage: 'closed', tech: '202', d: 4, h: 14, r: '103' },
+      { id: 239, name: 'Ventilateur bruyant', roomId: 1, equipmentId: 2, category: 'ventilation', priority: '1', stage: 'resolved', tech: '202', d: 5, h: 11, r: '102' },
+      { id: 238, name: 'Fuite WC', roomId: 3, category: 'plumbing', priority: '3', stage: 'closed', tech: '201', d: 8, h: 10, r: '104' },
+      { id: 237, name: 'Câble réseau arraché', roomId: 4, category: 'reseau', priority: '1', stage: 'resolved', tech: '201', d: 12, h: 15, r: '103' },
+      { id: 236, name: 'Armoire sans porte', roomId: 2, equipmentId: 5, category: 'furniture', priority: '0', stage: 'closed', tech: '202', d: 18, h: 9, r: '101' },
+      { id: 235, name: 'Ampoule grillée couloir', roomId: 3, category: 'electricity', priority: '1', stage: 'closed', tech: '201', d: 24, h: 18, r: '104' },
+      { id: 234, name: 'Canalisation bouchée', roomId: 4, category: 'plumbing', priority: '2', stage: 'closed', tech: '202', d: 33, h: 8, r: '103' },
+      { id: 233, name: 'Fenêtre bloquée', roomId: 1, category: 'other', priority: '1', stage: 'closed', tech: '201', d: 40, h: 16, r: '102' },
     ].map((x) =>
       base({
         id: x.id,

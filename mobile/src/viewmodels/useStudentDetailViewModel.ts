@@ -9,7 +9,7 @@ import { initialsOf } from './useTechniciansViewModel';
 const DONE = new Set(['resolved', 'closed']);
 
 /** Fiche étudiant (responsable) : informations, signalements, désactivation du compte. */
-export function useStudentDetailViewModel(id: number) {
+export function useStudentDetailViewModel(id: string) {
   const user = useAuthStore((s) => s.user);
   const { items, loadedAt, load } = useIncidentsStore();
   const [student, setStudent] = useState<Student | null>(null);

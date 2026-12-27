@@ -11,7 +11,7 @@ export function useLoginViewModel() {
 
   const submit = async () => {
     if (!login || !password) {
-      setError('Identifiant et mot de passe requis.');
+      setError('Adresse e-mail et mot de passe requis.');
       return;
     }
     setLoading(true);

@@ -35,7 +35,7 @@ export interface Backend {
   /** Techniciens et leur charge (responsable uniquement). */
   listTechnicians(user: User): Promise<Technician[]>;
   /** Affecte (ou réaffecte) un incident à un technicien — responsable uniquement. Nouveau → Affecté. */
-  assignIncident(user: User, clientUuid: string, technicianId: number): Promise<Incident>;
+  assignIncident(user: User, clientUuid: string, technicianId: string): Promise<Incident>;
   /**
    * Fait avancer le workflow. Le backend vérifie la transition et le rôle :
    * technicien affecté : Affecté → En cours → Résolu ; responsable : Résolu → Clôturé.

@@ -10,7 +10,7 @@ const OPEN = new Set(['assigned', 'in_progress']);
 const DONE = new Set(['resolved', 'closed']);
 
 /** Indicateurs d'un technicien, calculés à partir des incidents visibles par le responsable. */
-export function technicianStats(techId: number, items: Incident[]) {
+export function technicianStats(techId: string, items: Incident[]) {
   const mine = items.filter((i) => i.technicianId === techId);
   const open = mine.filter((i) => OPEN.has(i.stage));
   const now = Date.now();

@@ -10,7 +10,7 @@ import { useTechnicianDetailViewModel } from '../../../viewmodels/useTechnicianD
 /** Fiche d'un technicien : charge actuelle et interventions récentes. */
 export default function TechnicianDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const vm = useTechnicianDetailViewModel(Number(id));
+  const vm = useTechnicianDetailViewModel(id);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
