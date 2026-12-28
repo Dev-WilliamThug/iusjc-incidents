@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { backend } from '../data/backend';
 import type { Incident, Room } from '../models';
+import { techStatusOf } from '../models/techStatus';
 import { useAuthStore } from '../stores/auth.store';
 import { useIncidentsStore } from '../stores/incidents.store';
 
@@ -46,7 +47,7 @@ export function useTechViewModel() {
     initial: (user?.name[0] ?? '?').toUpperCase(),
     active,
     done: items.filter((i) => !isActive(i)),
-    inProgress: active.filter((i) => i.stage === 'in_progress'),
+    inProgress: active.filter((i) => techStatusOf(i) === 'in_progress'),
     next,
     loading,
     error,

@@ -188,6 +188,26 @@ async function save(items: Incident[]) {
   await localStore.set(STORE_KEY, JSON.stringify(items)).catch(() => undefined);
 }
 
+// Noms et mots de passe modifiés depuis « Paramètres du compte » (démo : gardés sur le téléphone).
+const ACCOUNTS_KEY = 'sjifix.demo.accounts';
+type Overrides = Record<string, { name?: string; password?: string }>;
+
+async function loadOverrides(): Promise<Overrides> {
+  const raw = await localStore.get(ACCOUNTS_KEY).catch(() => null);
+  const overrides = raw ? (JSON.parse(raw) as Overrides) : {};
+  for (const account of ACCOUNTS) {
+    const name = overrides[account.user.id]?.name;
+    if (name) account.user = { ...account.user, name };
+  }
+  return overrides;
+}
+
+async function saveOverride(userId: string, change: Overrides[string]) {
+  const overrides = await loadOverrides();
+  overrides[userId] = { ...overrides[userId], ...change };
+  await localStore.set(ACCOUNTS_KEY, JSON.stringify(overrides));
+}
+
 const userFromToken = (token: string) => ACCOUNTS.find((a) => `demo:${a.login}` === token)?.user;
 
 export const demoBackend: Backend = {
@@ -195,14 +215,16 @@ export const demoBackend: Backend = {
 
   async login(login, password): Promise<Session> {
     await sleep(LATENCY_MS);
+    const overrides = await loadOverrides();
     const account = ACCOUNTS.find((a) => a.login === login.trim().toLowerCase());
-    if (!account || password !== PASSWORD) {
+    if (!account || password !== (overrides[account.user.id]?.password ?? PASSWORD)) {
       throw new BackendError('Identifiant ou mot de passe incorrect.', 'unauthorized');
     }
     return { token: `demo:${account.login}`, user: account.user };
   },
 
   async me(token) {
+    await loadOverrides();
     const user = userFromToken(token);
     if (!user) throw new BackendError('Session expirée.', 'unauthorized');
     return user;
@@ -311,6 +333,25 @@ export const demoBackend: Backend = {
       if (!allowed) throw new BackendError('Cette action n’est pas possible pour cet incident.', 'invalid');
       return { stage };
     });
+  },
+
+  async updateName(user, name) {
+    await sleep(LATENCY_MS);
+    await saveOverride(String(user.id), { name });
+    await loadOverrides();
+    // Le nom du technicien est recopié sur ses incidents.
+    const all = await load();
+    await save(all.map((i) => (i.technicianId === user.id ? { ...i, technicianName: name } : i)));
+    return { ...user, name };
+  },
+
+  async changePassword(user, current, next) {
+    await sleep(LATENCY_MS);
+    const overrides = await loadOverrides();
+    if (current !== (overrides[user.id]?.password ?? PASSWORD)) {
+      throw new BackendError('Le mot de passe actuel est incorrect.', 'invalid');
+    }
+    await saveOverride(String(user.id), { password: next });
   },
 
   resetDemoData: () => resetDemoData(),

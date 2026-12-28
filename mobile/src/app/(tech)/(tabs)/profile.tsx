@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { TechAvatar } from '../../../components/tech/TechAvatar';
 import { colors, fonts, type } from '../../../theme';
 import { useProfileViewModel } from '../../../viewmodels/useProfileViewModel';
 
@@ -10,8 +11,8 @@ type Icon = keyof typeof Feather.glyphMap;
 
 export default function TechProfile() {
   const vm = useProfileViewModel();
-  // Rubriques de la maquette qui n'ont pas encore d'écran.
-  const [soon, setSoon] = useState<string | null>(null);
+  // Rubrique de la maquette qui n'a pas encore d'écran.
+  const [soon, setSoon] = useState(false);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -32,9 +33,8 @@ export default function TechProfile() {
         </View>
 
         <View style={styles.identity}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{vm.initials}</Text>
-            <View style={styles.online} />
+          <View style={{ marginBottom: 10 }}>
+            <TechAvatar initials={vm.initials} size={70} ring={colors.surface} />
           </View>
           <Text style={styles.name}>{vm.name}</Text>
           <Text style={styles.role}>Équipe maintenance</Text>
@@ -45,7 +45,7 @@ export default function TechProfile() {
         </View>
 
         <View style={styles.group}>
-          <Row icon="bell" label="Notifications" onPress={() => setSoon('Notifications')} soon={soon === 'Notifications'} />
+          <Row icon="bell" label="Notifications" onPress={() => setSoon(true)} soon={soon} />
           <Row
             icon="refresh-cw"
             label="Synchronisation"
@@ -59,7 +59,7 @@ export default function TechProfile() {
             }
           />
           <Row icon="clock" label="Historique des actions" onPress={() => router.navigate('/(tech)/(tabs)/historique')} />
-          <Row icon="user" label="Paramètres du compte" onPress={() => setSoon('Paramètres')} soon={soon === 'Paramètres'} last />
+          <Row icon="user" label="Paramètres du compte" onPress={() => router.push('/(tech)/settings')} last />
         </View>
 
         <Pressable onPress={vm.signOut} accessibilityRole="button" style={styles.logout}>
@@ -107,9 +107,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   back: { ...card, width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   identity: { ...card, alignItems: 'center', gap: 4, padding: 22, borderRadius: 20 },
-  avatar: { width: 70, height: 70, borderRadius: 22, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  avatarText: { fontFamily: fonts.bold, fontSize: 21, color: '#fff' },
-  online: { position: 'absolute', right: -3, bottom: -3, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.success, borderWidth: 3, borderColor: colors.surface },
   name: { fontFamily: fonts.medium, fontSize: 18, color: colors.text },
   role: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted },
   verified: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, backgroundColor: colors.successLight, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 },

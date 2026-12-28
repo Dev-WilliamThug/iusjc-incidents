@@ -21,7 +21,7 @@ export default function TechHistory() {
           initial={vm.initial}
         />
         {count > 0 ? (
-          <InterventionList items={vm.done} location={vm.location} showStage />
+          <InterventionList items={vm.done} location={vm.location} />
         ) : (
           <EmptyState icon="clock" title="Historique vide" text="Vos interventions terminées apparaîtront ici." />
         )}

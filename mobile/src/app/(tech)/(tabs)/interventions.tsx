@@ -8,15 +8,17 @@ import { FilterTabs } from '../../../components/FilterTabs';
 import { InterventionList } from '../../../components/tech/InterventionList';
 import { TechHeader } from '../../../components/tech/TechHeader';
 import { matchesQuery, normalize } from '../../../models/search';
+import { techStatusOf, type TechStatus } from '../../../models/techStatus';
 import { colors, fonts } from '../../../theme';
 import { useTechViewModel } from '../../../viewmodels/useTechViewModel';
 
-type Filter = 'all' | 'urgent' | 'in_progress';
+type Filter = 'all' | TechStatus;
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all', label: 'Toutes' },
   { key: 'urgent', label: 'Urgentes' },
   { key: 'in_progress', label: 'En cours' },
+  { key: 'done', label: 'Terminées' },
 ];
 
 export default function TechInterventions() {
@@ -27,9 +29,9 @@ export default function TechInterventions() {
   const [byPriority, setByPriority] = useState(false);
   const count = vm.active.length;
 
-  let items = vm.active.filter(
+  let items = [...vm.active, ...vm.done].filter(
     (i) =>
-      (filter === 'all' || (filter === 'urgent' ? i.priority === '3' : i.stage === 'in_progress')) &&
+      (filter === 'all' || techStatusOf(i) === filter) &&
       (matchesQuery(i, normalize(q.trim())) || normalize(vm.location(i)).includes(normalize(q.trim()))),
   );
   if (byPriority) items = [...items].sort((a, b) => b.priority.localeCompare(a.priority));

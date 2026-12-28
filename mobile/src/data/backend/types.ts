@@ -42,6 +42,10 @@ export interface Backend {
    */
   updateStage(user: User, clientUuid: string, stage: IncidentStage): Promise<Incident>;
 
+  /** Modifie le nom de la personne connectée (le rôle et l'identifiant ne changent jamais). */
+  updateName?(user: User, name: string): Promise<User>;
+  changePassword?(user: User, current: string, next: string): Promise<void>;
+
   /** Backend de démonstration uniquement : remet les données d'exemple à zéro. */
   resetDemoData?(): Promise<void>;
 }

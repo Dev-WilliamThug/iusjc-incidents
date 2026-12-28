@@ -1,30 +1,22 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Incident, Priority } from '../../models';
-import { formatDateTime, priorityOf, STAGE_STYLE } from '../../models/labels';
+import type { Incident } from '../../models';
+import { formatDateTime } from '../../models/labels';
+import { TECH_STATUS, techStatusOf } from '../../models/techStatus';
 import { colors, fonts } from '../../theme';
 
-const BADGE_BG: Record<Priority, string> = { '0': '#EEF1F5', '1': '#EAF2FF', '2': '#FFF6DF', '3': colors.dangerLight };
-const BADGE_TEXT: Record<Priority, string> = { '0': colors.label, '1': colors.primary, '2': '#B66D00', '3': colors.danger };
-
-/** Liste groupée des interventions : liseré de priorité, référence et lieu, titre, date, pastille. */
+/** Liste groupée des interventions : liseré de statut, référence et lieu, titre, date, pastille. */
 export function InterventionList({
   items,
   location,
-  showStage,
 }: {
   items: Incident[];
   location: (i: Incident) => string;
-  /** Historique : la pastille indique le statut au lieu de la priorité. */
-  showStage?: boolean;
 }) {
   return (
     <View style={styles.group}>
       {items.map((i, index) => {
-        const priority = priorityOf(i.priority);
-        const badge = showStage
-          ? STAGE_STYLE[i.stage]
-          : { label: priority.label, color: BADGE_TEXT[i.priority], background: BADGE_BG[i.priority] };
+        const badge = TECH_STATUS[techStatusOf(i)];
         return (
           <Pressable
             key={i.clientUuid}
@@ -33,7 +25,7 @@ export function InterventionList({
             accessibilityLabel={`${i.name}, ${badge.label}`}
             style={({ pressed }) => [styles.row, index > 0 && styles.divider, pressed && { opacity: 0.7 }]}
           >
-            <View style={[styles.stripe, { backgroundColor: priority.color }]} />
+            <View style={[styles.stripe, { backgroundColor: badge.color }]} />
             <View style={styles.body}>
               <Text style={styles.meta}>
                 {i.reference} · {location(i)}
