@@ -1,224 +1,154 @@
+import { Feather } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
+import { EmptyState } from '../../../components/EmptyState';
+import { StatCard } from '../../../components/StatCard';
+import { InterventionList } from '../../../components/tech/InterventionList';
+import { TechHeader } from '../../../components/tech/TechHeader';
+import { colors, fonts, type } from '../../../theme';
+import { useTechViewModel } from '../../../viewmodels/useTechViewModel';
 
-import { useEffect, useMemo } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-
-import { Button } from '../../../components/Button';
-import { Screen } from '../../../components/Screen';
-import { useAuthStore } from '../../../stores/auth.store';
-import { useIncidentsStore } from '../../../stores/incidents.store';
-import { colors } from '../../../theme/colors';
-
-const stageLabels: Record<string, string> = {
-  new: 'Nouveau',
-  assigned: 'Affecté',
-  in_progress: 'En cours',
-  resolved: 'Résolu',
-  closed: 'Clôturé',
-};
-
-export default function Home() {
-  const user = useAuthStore((state) => state.user);
-  const signOut = useAuthStore((state) => state.signOut);
-
-  const { items, loading, loadedAt, load, error } = useIncidentsStore();
-
-  useEffect(() => {
-    if (user && !loadedAt) {
-      load(user);
-    }
-  }, [user, loadedAt, load]);
-
-  // On conserve uniquement les interventions du technicien connecté.
-  const myIncidents = useMemo(
-    () => items.filter((incident) => incident.technicianId === user?.id),
-    [items, user?.id],
+/** Anneau avec l'heure de la mission au centre. */
+function TimeRing({ iso }: { iso: string }) {
+  const date = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const length = 2 * Math.PI * 30;
+  return (
+    <View style={styles.ring} accessibilityLabel={`${date.getHours()} heures ${pad(date.getMinutes())}`}>
+      <Svg width={68} height={68} style={StyleSheet.absoluteFill}>
+        <Circle cx={34} cy={34} r={30} stroke="rgba(255,255,255,0.18)" strokeWidth={4} fill="none" />
+        <Circle
+          cx={34}
+          cy={34}
+          r={30}
+          stroke="#5B8CFF"
+          strokeWidth={4}
+          strokeLinecap="round"
+          strokeDasharray={`${length * 0.3} ${length}`}
+          transform="rotate(-100 34 34)"
+          fill="none"
+        />
+      </Svg>
+      <Text style={styles.ringHour}>{pad(date.getHours())}</Text>
+      <Text style={styles.ringMinute}>:{pad(date.getMinutes())}</Text>
+    </View>
   );
+}
 
-  const stats = useMemo(
-    () => ({
-      total: myIncidents.length,
-      assigned: myIncidents.filter((i) => i.stage === 'assigned').length,
-      inProgress: myIncidents.filter((i) => i.stage === 'in_progress').length,
-      resolved: myIncidents.filter(
-        (i) => i.stage === 'resolved' || i.stage === 'closed',
-      ).length,
-    }),
-    [myIncidents],
-  );
+export default function TechHome() {
+  const vm = useTechViewModel();
+  const count = vm.active.length;
 
   return (
-    <Screen title="Espace technicien">
-      <View style={styles.container}>
-        <Text style={styles.greeting}>
-          Bonjour {user?.name ?? 'Technicien'} !
-        </Text>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={vm.loading} onRefresh={vm.reload} />}
+      >
+        <TechHeader
+          eyebrow={`Votre journée · ${count} mission${count > 1 ? 's' : ''}`}
+          title={`Bonjour ${vm.firstName}`}
+          initial={vm.initial}
+        />
 
-        <Text style={styles.subtitle}>
-          Voici le résumé de vos interventions.
-        </Text>
-
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{stats.total}</Text>
-            <Text style={styles.statLabel}>Total</Text>
+        <View style={[styles.sync, !vm.online && styles.syncOff]}>
+          <View style={styles.syncIcon}>
+            <Feather name={vm.online ? 'wifi' : 'wifi-off'} size={17} color={vm.online ? colors.success : colors.muted} />
           </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{stats.assigned}</Text>
-            <Text style={styles.statLabel}>Affectées</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.syncTitle}>
+              {vm.error ? 'Synchronisation impossible' : vm.online ? 'Données synchronisées' : 'Mode hors ligne'}
+            </Text>
+            <Text style={styles.syncSub}>Dernière mise à jour {vm.syncedLabel}</Text>
           </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{stats.inProgress}</Text>
-            <Text style={styles.statLabel}>En cours</Text>
-          </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{stats.resolved}</Text>
-            <Text style={styles.statLabel}>Résolues</Text>
+          <View style={styles.pill}>
+            <View style={[styles.pillDot, !vm.online && { backgroundColor: colors.muted }]} />
+            <Text style={[styles.pillText, !vm.online && { color: colors.muted }]}>
+              {vm.online ? 'En ligne' : 'Hors ligne'}
+            </Text>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Mes interventions</Text>
-
-        {loading && myIncidents.length === 0 ? (
-          <ActivityIndicator size="large" color={colors.primary} />
-        ) : error ? (
-          <Text style={styles.error}>{error}</Text>
-        ) : myIncidents.length === 0 ? (
-          <Text style={styles.empty}>
-            Aucune intervention ne vous est actuellement affectée.
-          </Text>
-        ) : (
-          myIncidents.map((incident) => (
-            <View key={incident.clientUuid} style={styles.incidentCard}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.reference}>{incident.reference}</Text>
-                <Text style={styles.status}>
-                  {stageLabels[incident.stage] ?? incident.stage}
-                </Text>
+        {vm.next ? (
+          <Pressable
+            onPress={() => router.push(`/(tech)/incident/${vm.next!.clientUuid}`)}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.hero, pressed && { opacity: 0.9 }]}
+          >
+            <Text style={styles.heroEyebrow}>Prochaine mission</Text>
+            <View style={styles.heroRow}>
+              <View style={{ flex: 1, gap: 10 }}>
+                <Text style={styles.heroTitle}>{vm.next.name}</Text>
+                <Text style={styles.heroSub}>{vm.location(vm.next)}</Text>
               </View>
-
-              <Text style={styles.incidentName}>{incident.name}</Text>
-
-              <Text style={styles.location}>
-                Salle : {incident.roomName}
-              </Text>
-
-              <Text style={styles.priority}>
-                Priorité : {incident.priority}
-              </Text>
+              <TimeRing iso={vm.next.createdAt} />
             </View>
-          ))
-        )}
+            <View style={styles.heroLink}>
+              <Text style={styles.heroLinkText}>Voir la mission</Text>
+              <Feather name="chevron-right" size={15} color="#8FB2FF" />
+            </View>
+          </Pressable>
+        ) : null}
 
-        <View style={styles.logout}>
-          <Button
-            label="Se déconnecter"
-            variant="secondary"
-            onPress={signOut}
-          />
+        <View style={styles.stats}>
+          <StatCard value={count} label="Affectées" icon="file-text" color={colors.primary} background={colors.primaryLight} />
+          <StatCard value={vm.inProgress.length} label="En cours" icon="clock" color={colors.warning} background="#FFF6DF" />
+          <StatCard value={vm.done.length} label="Terminées" icon="check" color={colors.success} background={colors.successLight} />
         </View>
-      </View>
-    </Screen>
+
+        <View style={styles.sectionHeader}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={type.eyebrow}>Aujourd’hui</Text>
+            <Text style={styles.sectionTitle}>Interventions</Text>
+          </View>
+          <Pressable onPress={() => router.navigate('/(tech)/(tabs)/interventions')} hitSlop={8}>
+            <Text style={styles.link}>Tout voir</Text>
+          </Pressable>
+        </View>
+        {count > 0 ? (
+          <InterventionList items={vm.active.slice(0, 3)} location={vm.location} />
+        ) : (
+          <EmptyState icon="check-circle" title="Aucune intervention" text="Aucune mission ne vous est affectée." />
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 16,
-    gap: 14,
-  },
-  greeting: {
-    fontSize: 23,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: colors.label,
-  },
-  statsContainer: {
+  safe: { flex: 1, backgroundColor: colors.background },
+  content: { padding: 20, paddingTop: 12, gap: 14 },
+  sync: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  statCard: {
-    width: '48%',
-    flexGrow: 1,
-    backgroundColor: colors.surface,
+    alignItems: 'center',
+    gap: 12,
+    padding: 12,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 16,
+    borderColor: '#D5F0DE',
+    backgroundColor: '#F3FBF5',
   },
-  statNumber: {
-    fontSize: 25,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  statLabel: {
-    marginTop: 4,
-    fontSize: 13,
-    color: colors.label,
-  },
-  sectionTitle: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  incidentCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 14,
-    gap: 8,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  reference: {
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  status: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.success,
-  },
-  incidentName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  location: {
-    fontSize: 13,
-    color: colors.label,
-  },
-  priority: {
-    fontSize: 13,
-    color: colors.label,
-  },
-  empty: {
-    padding: 16,
-    color: colors.muted,
-    backgroundColor: colors.input,
-    borderRadius: 10,
-  },
-  error: {
-    color: colors.danger,
-  },
-  logout: {
-    marginTop: 12,
-  },
+  syncOff: { borderColor: colors.border, backgroundColor: colors.input },
+  syncIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  syncTitle: { fontFamily: fonts.bold, fontSize: 12.5, color: colors.text },
+  syncSub: { fontFamily: fonts.regular, fontSize: 11, color: colors.muted },
+  pill: { alignItems: 'center', gap: 3, backgroundColor: colors.successLight, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 5 },
+  pillDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.success },
+  pillText: { fontFamily: fonts.bold, fontSize: 11, color: colors.success },
+  hero: { backgroundColor: colors.navy, borderRadius: 22, padding: 18, gap: 12 },
+  heroEyebrow: { fontFamily: fonts.bold, fontSize: 10, letterSpacing: 1.2, textTransform: 'uppercase', color: '#9FB0C8' },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  heroTitle: { fontFamily: fonts.bold, fontSize: 18, color: '#fff' },
+  heroSub: { fontFamily: fonts.medium, fontSize: 12, color: '#C3CEDF' },
+  heroLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  heroLinkText: { fontFamily: fonts.bold, fontSize: 12, color: '#8FB2FF' },
+  ring: { width: 68, height: 68, alignItems: 'center', justifyContent: 'center' },
+  ringHour: { fontFamily: fonts.extrabold, fontSize: 20, lineHeight: 22, color: '#fff' },
+  ringMinute: { fontFamily: fonts.semibold, fontSize: 11, color: '#C3CEDF' },
+  stats: { flexDirection: 'row', gap: 10 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 8 },
+  sectionTitle: { fontFamily: fonts.medium, fontSize: 18, color: colors.text },
+  link: { fontFamily: fonts.bold, fontSize: 12, color: colors.primary },
 });

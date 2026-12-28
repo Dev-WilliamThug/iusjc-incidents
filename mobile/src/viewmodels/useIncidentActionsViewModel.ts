@@ -8,7 +8,9 @@ import { useIncidentsStore } from '../stores/incidents.store';
 /**
  * Actions possibles sur un incident selon le rôle connecté.
  * Responsable : affecter / réaffecter un technicien (tant que l'incident n'est pas résolu),
- * clôturer un incident résolu. Le backend revérifie chaque action.
+ * clôturer un incident résolu.
+ * Technicien : démarrer une intervention affectée, puis la déclarer résolue.
+ * Le backend revérifie chaque action.
  */
 export function useIncidentActionsViewModel(incident: Incident | null) {
   const user = useAuthStore((s) => s.user);
@@ -20,6 +22,9 @@ export function useIncidentActionsViewModel(incident: Incident | null) {
   const isManager = user?.role === 'manager';
   const canAssign = isManager && !!incident && !['resolved', 'closed'].includes(incident.stage);
   const canClose = isManager && incident?.stage === 'resolved';
+  const isMine = user?.role === 'technician' && incident?.technicianId === user.id;
+  const canStart = isMine && incident?.stage === 'assigned';
+  const canResolve = isMine && incident?.stage === 'in_progress';
 
   // Liste des techniciens (avec leur charge) chargée seulement si l'affectation est possible.
   useEffect(() => {
@@ -42,6 +47,20 @@ export function useIncidentActionsViewModel(incident: Incident | null) {
   return {
     canAssign,
     canClose,
+    canStart,
+    canResolve,
+    start: () => {
+      if (user && incident) run(() => setStage(user, incident.clientUuid, 'in_progress'));
+    },
+    resolve: async () => {
+      if (!user || !incident) return;
+      const ok = await confirm(
+        'Marquer comme résolu',
+        `Confirmez-vous la résolution de l’incident ${incident.reference} ?`,
+        'Résolu',
+      );
+      if (ok) run(() => setStage(user, incident.clientUuid, 'resolved'));
+    },
     technicianOptions: technicians.map((t) => ({
       value: t.id,
       label: t.name,

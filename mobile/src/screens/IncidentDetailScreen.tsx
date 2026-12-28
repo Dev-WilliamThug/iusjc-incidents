@@ -137,6 +137,18 @@ export default function IncidentDetailScreen() {
           ) : null}
         </View>
 
+        {/* Actions du technicien */}
+        {actions.canStart || actions.canResolve ? (
+          <View style={{ gap: 10 }}>
+            {actions.canStart ? (
+              <Button label="Démarrer l’intervention" icon="play" onPress={actions.start} loading={actions.busy} />
+            ) : (
+              <Button label="Marquer comme résolu" icon="check" onPress={actions.resolve} loading={actions.busy} />
+            )}
+            {actions.error ? <Text style={styles.actionError}>{actions.error}</Text> : null}
+          </View>
+        ) : null}
+
         {/* Actions du responsable */}
         {actions.canAssign || actions.canClose ? (
           <View style={styles.actionsCard}>

@@ -1,149 +1,97 @@
+import { Feather } from '@expo/vector-icons';
+import { useLocalSearchParams, router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { EmptyState } from '../../../components/EmptyState';
+import { FilterTabs } from '../../../components/FilterTabs';
+import { InterventionList } from '../../../components/tech/InterventionList';
+import { TechHeader } from '../../../components/tech/TechHeader';
+import { matchesQuery, normalize } from '../../../models/search';
+import { colors, fonts } from '../../../theme';
+import { useTechViewModel } from '../../../viewmodels/useTechViewModel';
 
-import { useEffect, useMemo } from 'react';
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+type Filter = 'all' | 'urgent' | 'in_progress';
 
-import { Screen } from '../../../components/Screen';
-import { useAuthStore } from '../../../stores/auth.store';
-import { useIncidentsStore } from '../../../stores/incidents.store';
-import { colors } from '../../../theme/colors';
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: 'all', label: 'Toutes' },
+  { key: 'urgent', label: 'Urgentes' },
+  { key: 'in_progress', label: 'En cours' },
+];
 
-const stageLabels: Record<string, string> = {
-  new: 'Nouveau',
-  assigned: 'Affectée',
-  in_progress: 'En cours',
-  resolved: 'Résolue',
-  closed: 'Clôturée',
-};
+export default function TechInterventions() {
+  const vm = useTechViewModel();
+  // La recherche vit dans l'URL.
+  const { q = '' } = useLocalSearchParams<{ q?: string }>();
+  const [filter, setFilter] = useState<Filter>('all');
+  const [byPriority, setByPriority] = useState(false);
+  const count = vm.active.length;
 
-export default function Interventions() {
-  const user = useAuthStore((state) => state.user);
-  const { items, loading, loadedAt, load, error } = useIncidentsStore();
-
-  useEffect(() => {
-    if (user && !loadedAt) {
-      load(user);
-    }
-  }, [user, loadedAt, load]);
-
-  const myIncidents = useMemo(
-    () => items.filter((incident) => incident.technicianId === user?.id),
-    [items, user?.id],
+  let items = vm.active.filter(
+    (i) =>
+      (filter === 'all' || (filter === 'urgent' ? i.priority === '3' : i.stage === 'in_progress')) &&
+      (matchesQuery(i, normalize(q.trim())) || normalize(vm.location(i)).includes(normalize(q.trim()))),
   );
+  if (byPriority) items = [...items].sort((a, b) => b.priority.localeCompare(a.priority));
 
   return (
-    <Screen>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={vm.loading} onRefresh={vm.reload} />}
       >
-        <Text style={styles.title}>Mes interventions</Text>
-        <Text style={styles.subtitle}>
-          Retrouvez ici les interventions qui vous sont affectées.
-        </Text>
-
-        <Text style={styles.count}>
-          {myIncidents.length} intervention(s)
-        </Text>
-
-        {loading && myIncidents.length === 0 ? (
-          <ActivityIndicator size="large" color={colors.primary} />
-        ) : error ? (
-          <Text style={styles.error}>{error}</Text>
-        ) : myIncidents.length === 0 ? (
-          <Text style={styles.empty}>
-            Aucune intervention ne vous est affectée pour le moment.
-          </Text>
+        <TechHeader
+          eyebrow={`${count} mission${count > 1 ? 's' : ''} affectée${count > 1 ? 's' : ''}`}
+          title="Mes interventions"
+          initial={vm.initial}
+        />
+        <View style={styles.search}>
+          <Feather name="search" size={18} color={colors.muted} />
+          <TextInput
+            value={q}
+            onChangeText={(value) => router.setParams({ q: value })}
+            placeholder="Rechercher une intervention"
+            placeholderTextColor={colors.eyebrow}
+            style={styles.input}
+            autoCorrect={false}
+          />
+          <View style={styles.separator} />
+          <Pressable
+            onPress={() => setByPriority((v) => !v)}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Trier par priorité"
+            accessibilityState={{ selected: byPriority }}
+          >
+            <Feather name="filter" size={18} color={byPriority ? colors.primary : colors.muted} />
+          </Pressable>
+        </View>
+        <FilterTabs options={FILTERS} value={filter} onChange={setFilter} />
+        {items.length > 0 ? (
+          <InterventionList items={items} location={vm.location} />
         ) : (
-          myIncidents.map((incident) => (
-            <View key={incident.clientUuid} style={styles.card}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.reference}>{incident.reference}</Text>
-                <Text style={styles.status}>
-                  {stageLabels[incident.stage] ?? incident.stage}
-                </Text>
-              </View>
-
-              <Text style={styles.name}>{incident.name}</Text>
-
-              <Text style={styles.detail}>
-                Salle : {incident.roomName}
-              </Text>
-
-              <Text style={styles.detail}>
-                Priorité : {incident.priority}
-              </Text>
-            </View>
-          ))
+          <EmptyState icon="inbox" title="Aucune intervention" text="Aucune mission ne correspond." />
         )}
       </ScrollView>
-    </Screen>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 16,
-    paddingBottom: 110,
-    gap: 15,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: colors.navy,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: colors.label,
-  },
-  count: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  card: {
-    backgroundColor: colors.surface,
+  safe: { flex: 1, backgroundColor: colors.background },
+  content: { padding: 20, paddingTop: 12, gap: 14 },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    height: 50,
+    paddingHorizontal: 14,
+    borderRadius: 15,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 13,
-    padding: 15,
-    gap: 10,
+    backgroundColor: colors.surface,
   },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  reference: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  status: {
-    color: colors.success,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  name: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  detail: {
-    fontSize: 13,
-    color: colors.label,
-  },
-  empty: {
-    padding: 16,
-    backgroundColor: colors.input,
-    color: colors.muted,
-    borderRadius: 10,
-  },
-  error: {
-    color: colors.danger,
-  },
+  input: { flex: 1, minWidth: 0, fontFamily: fonts.medium, fontSize: 13, color: colors.text },
+  separator: { width: 1, height: 24, backgroundColor: colors.border },
 });
